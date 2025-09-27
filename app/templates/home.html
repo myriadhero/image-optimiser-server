@@ -7,12 +7,12 @@
     </head>
     <body>
         <form method="post" enctype="multipart/form-data" action="/optimise">
-            <img src="/static/panda.png" alt="panda" width=300>
+            <img src="/static/{{ animal }}" alt="panda" width=300>
             <input type="file" name="file" id="file-input" accept="image/*" required>
             <button type="submit" id="submit-btn">Optimise Image</button>
             <label>
                 <input type="checkbox" name="allow_lossy" checked>
-                Allow color quality loss
+                Allow color quality loss (bad for gradients)
             </label>
             <label>
                 <input type="checkbox" name="allow_resize">

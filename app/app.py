@@ -6,6 +6,7 @@ from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from PIL import Image
+from random import choice
 
 MAX_INITIAL_SIZE_PX = 2048 * 4
 MAX_FILE_SIZE = 1024 * 1024
@@ -17,7 +18,7 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 
 @app.get("/")
 async def home(request: Request) -> Response:
-    return templates.TemplateResponse("home.html", {"request": request})
+    return templates.TemplateResponse("home.html", {"request": request, "animal":choice([f for f in os.listdir("static")])})
 
 
 def optimize_image(
