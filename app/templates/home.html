@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Local image optimiser</title>
+    </head>
+    <body>
+        <form method="post" enctype="multipart/form-data" action="/optimise">
+            <img src="/static/panda.png" alt="panda" width=300>
+            <input type="file" name="file" id="file-input" accept="image/*" required>
+            <button type="submit" id="submit-btn">Optimise Image</button>
+            <label>
+                <input type="checkbox" name="allow_lossy" checked>
+                Allow color quality loss
+            </label>
+            <label>
+                <input type="checkbox" name="allow_resize">
+                Allow resize
+            </label>
+        </form>
+    </body>
+    <style>
+        body {
+            background: black;
+            display: flex;
+            align-content: center;
+            justify-content: center;
+            height: 90vh;
+            align-items: center;
+        }
+        form {
+            background: ghostwhite;
+            padding: 20px;
+            border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        img {
+            border-radius: 3px;
+        }
+        label {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        label input[type="checkbox"] {
+            margin-right: 5px;
+            width: auto;
+        }
+        #file-input {
+            border: none;
+            border-radius: 3px;
+            font-size: 16px;
+            transition: background 0.2s;
+        }
+        #file-input:focus {
+            outline: none;
+            background: #e9ecef;
+        }
+        #file-input::file-selector-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 3px;
+            cursor: pointer;
+            margin-right: 10px;
+            transition: background 0.2s;
+        }
+        #file-input::file-selector-button:hover {
+            background: #0056b3;
+        }
+        #submit-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.2s;
+        }
+        #submit-btn:hover:not(:disabled) {
+            background: #0056b3;
+        }
+        #submit-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+        .spinner {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 0.5em;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+    <script>
+        document.getElementById('upload-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const btn = document.getElementById('submit-btn');
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span>Optimising...';
+
+            try {
+                const response = await fetch('/optimise', { method: 'POST', body: formData });
+                if (!response.ok) throw new Error('Failed to optimise');
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'optimised-image';  // Adjust filename logic if needed
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            } catch (err) {
+                alert('Optimisation failed: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        });
+    </script>
+</html>
