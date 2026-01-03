@@ -6,17 +6,24 @@
         <title>Local image optimiser</title>
     </head>
     <body>
-        <form method="post" enctype="multipart/form-data" action="/optimise">
+        <form id="submit-form"
+              method="post"
+              enctype="multipart/form-data"
+              action="/optimise">
             <img src="/static/{{ animal }}" alt="panda" width=300>
             <input type="file" name="file" id="file-input" accept="image/*" required>
-            <button type="submit" id="submit-btn">Optimise Image</button>
+            <button type="button" id="submit-btn">Optimise Image</button>
             <label>
                 <input type="checkbox" name="allow_lossy" checked>
-                Allow color quality loss (bad for gradients)
+                Allow color quality loss (untick to optimise)
             </label>
             <label>
                 <input type="checkbox" name="allow_resize">
                 Allow resize
+            </label>
+            <label>
+                <input type="checkbox" name="use_legacy_png">
+                Use legacy PNG optimizer (Bad for gradients)
             </label>
         </form>
     </body>
@@ -106,22 +113,30 @@
         }
     </style>
     <script>
-        document.getElementById('upload-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const formData = new FormData(e.target);
-            const btn = document.getElementById('submit-btn');
+        const btn = document.getElementById('submit-btn');
+        btn.onclick = async (event) => {
+            const optimiseForm = document.getElementById('submit-form');
+            const formData = new FormData(optimiseForm);
+
+            if (formData.get("file").name === '') return;
+
             const originalText = btn.innerHTML;
             btn.disabled = true;
             btn.innerHTML = '<span class="spinner"></span>Optimising...';
 
             try {
+                const file = formData.get("file");
+                const lastDot = file.name.lastIndexOf('.');
+                const baseName = lastDot > 0 ? file.name.slice(0, lastDot) : file.name;
+                const ext = lastDot > 0 ? file.name.slice(lastDot) : '';
+
                 const response = await fetch('/optimise', { method: 'POST', body: formData });
                 if (!response.ok) throw new Error('Failed to optimise');
                 const blob = await response.blob();
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = 'optimised-image';  // Adjust filename logic if needed
+                a.download = baseName + '_optimised' + ext;
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
@@ -132,6 +147,6 @@
                 btn.disabled = false;
                 btn.innerHTML = originalText;
             }
-        });
+        };
     </script>
 </html>
